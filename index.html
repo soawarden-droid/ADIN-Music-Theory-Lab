@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADIN Music Theory Lab — Notes, Scales and Chords in Simple Words</title>
+<meta name="description" content="Play a piano, build any scale or chord with correct spelling, hear intervals, read the circle of fifths, and see the real frequencies behind the notes. Simple words, exact maths, offline.">
+<style>
+:root{--bg:#0b1220;--card:#131c30;--card2:#0f1728;--line:#26355a;--ink:#e8eefb;--muted:#9db0d0;
+--green:#4cc38a;--amber:#f5b84c;--pink:#f27ea9;--blue:#5aa9e6;--red:#ef6f6f;--violet:#b18cff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+.wrap{max-width:1060px;margin:0 auto;padding:20px 16px 60px}
+header{padding:26px 0 6px}
+h1{font-size:clamp(26px,5vw,40px);margin:0 0 6px}
+.sub{color:var(--muted);font-size:17px;max-width:780px}
+h2{font-size:23px;margin:0 0 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:18px 0}
+.hint{color:var(--muted);font-size:14.5px;margin:2px 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:13px;color:var(--muted);font-weight:600}
+select,input[type=number]{background:var(--card2);color:var(--ink);border:1px solid var(--line);
+border-radius:10px;padding:9px 11px;font-size:16px;min-height:44px}
+input[type=range]{accent-color:var(--green);width:200px;min-height:44px}
+button{background:var(--green);color:#06251a;border:0;border-radius:10px;padding:10px 16px;font-size:15.5px;
+font-weight:700;cursor:pointer;min-height:44px}
+button:active{transform:translateY(1px)}
+.piano{position:relative;display:flex;height:190px;margin-top:14px;user-select:none}
+.wkey{flex:1;background:linear-gradient(#fdfdfd,#dfe6f2);border:1px solid #8a97ad;border-radius:0 0 8px 8px;
+color:#22304a;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font-size:12.5px;font-weight:700;cursor:pointer;min-height:0}
+.wkey.on{background:linear-gradient(#b9f0d2,#7fd8ab)}
+.bkey{position:absolute;top:0;width:4.6%;height:118px;background:linear-gradient(#3a4356,#10141f);
+border:1px solid #000;border-radius:0 0 6px 6px;color:#cfd9ec;display:flex;align-items:flex-end;justify-content:center;
+padding-bottom:6px;font-size:10.5px;font-weight:700;cursor:pointer;z-index:2;transform:translateX(-50%)}
+.bkey.on{background:linear-gradient(#2f7d57,#14532d)}
+.notes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.note{background:var(--card2);border:2px solid var(--line);border-radius:12px;padding:9px 13px;text-align:center;min-width:64px}
+.note b{font-size:20px;display:block}
+.note small{color:var(--muted);font-size:12px;display:block}
+.note.root{border-color:var(--green);background:rgba(76,195,138,.13)}
+.note.third{border-color:var(--blue)} .note.fifth{border-color:var(--amber)}
+.plain{background:var(--card2);border:1px solid var(--line);border-left:5px solid var(--green);
+border-radius:12px;padding:13px 15px;margin-top:14px;font-size:16px}
+table.plain-table{border-collapse:collapse;width:100%;margin-top:10px;font-size:15.5px}
+table.plain-table th,table.plain-table td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
+table.plain-table th{color:var(--muted);font-size:13.5px}
+.kpi-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.kpi{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 16px;min-width:150px;flex:1}
+.kpi .v{font-size:25px;font-weight:800}
+.kpi .k{color:var(--muted);font-size:13.5px}
+.circle{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.circle span{border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:6px 12px;font-weight:700;font-size:14.5px}
+.circle span.here{border-color:var(--green);background:rgba(76,195,138,.16);color:var(--green)}
+.quiz-q{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card2)}
+.quiz-q p{margin:0 0 10px;font-weight:650}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;background:var(--card);color:var(--ink);
+border:1px solid var(--line);font-weight:600}
+.opt.right{border-color:var(--green);background:rgba(76,195,138,.16)}
+.opt.wrong{border-color:var(--red);background:rgba(239,111,111,.14)}
+.why{color:var(--muted);font-size:14.5px;margin-top:8px;display:none}
+footer{color:var(--muted);font-size:14.5px;margin-top:30px;text-align:center}
+footer a{color:var(--green)}
+@media(max-width:640px){.piano{height:150px}.bkey{height:92px;font-size:9px}.wkey{font-size:10.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>🎹 ADIN Music Theory Lab</h1>
+<p class="sub">Music looks like magic, but underneath it is simple counting. Twelve notes, repeated higher and
+higher. Pick a starting note and this lab builds the scale, the chord, and the key for you — spelled the
+correct way, with the real frequency of every note, and you can hear each one.</p>
+</header>
+
+<section class="card">
+<h2>1 · The piano — twelve notes, then it repeats</h2>
+<p class="hint">Tap any key. White and black together make 12 different notes in one octave. The next C is
+exactly double the vibrations per second of the C before it.</p>
+<div class="piano" id="piano"></div>
+<div class="plain" id="piano-info"></div>
+</section>
+
+<section class="card">
+<h2>2 · Scales — a recipe of steps</h2>
+<p class="hint">A scale is just a recipe: big steps (whole, 2 keys) and small steps (half, 1 key).
+Change the starting note and the recipe stays the same — only the black and white keys change.</p>
+<div class="row">
+<div class="field"><label for="scale-root">Start note</label><select id="scale-root"></select></div>
+<div class="field"><label for="scale-type">Scale</label><select id="scale-type"></select></div>
+<button id="play-scale" type="button">▶ Hear it</button>
+</div>
+<div class="notes" id="scale-out"></div>
+<div class="plain" id="scale-plain"></div>
+</section>
+
+<section class="card">
+<h2>3 · Chords — notes stacked together</h2>
+<p class="hint">A chord stacks notes from a scale: take one, skip one, take one. Happy (major), sad (minor),
+tense (dominant 7) — the feeling comes from the distances between the notes.</p>
+<div class="row">
+<div class="field"><label for="chord-root">Root note</label><select id="chord-root"></select></div>
+<div class="field"><label for="chord-type">Chord</label><select id="chord-type"></select></div>
+<div class="field"><label for="chord-inv">Inversion</label>
+<select id="chord-inv"><option value="0">Root position</option><option value="1">1st inversion</option>
+<option value="2">2nd inversion</option><option value="3">3rd inversion</option></select></div>
+<button id="play-chord" type="button">▶ Hear it</button>
+</div>
+<div class="notes" id="chord-out"></div>
+<div class="plain" id="chord-plain"></div>
+</section>
+
+<section class="card">
+<h2>4 · Intervals — the distance between two notes</h2>
+<p class="hint">Every melody is distances. A fifth (C to G) sounds strong and open; a tritone (C to F#)
+sounds like it must move somewhere.</p>
+<div class="row">
+<div class="field"><label for="int-a">First note</label><select id="int-a"></select></div>
+<div class="field"><label for="int-b">Second note</label><select id="int-b"></select></div>
+<button id="play-int" type="button">▶ Hear both</button>
+</div>
+<div id="int-out"></div>
+</section>
+
+<section class="card">
+<h2>5 · Keys and the circle of fifths</h2>
+<p class="hint">A key is a home scale. Its key signature tells you which notes are always sharp or flat.
+Walk a fifth up (C → G → D …) and exactly one more sharp joins each time.</p>
+<div class="row">
+<div class="field"><label for="key-root">Key</label><select id="key-root"></select></div>
+<div class="field"><label for="key-mode">Major or minor</label>
+<select id="key-mode"><option value="major">Major</option><option value="minor">Natural minor</option></select></div>
+</div>
+<div class="circle" id="circle-out"></div>
+<div id="key-out"></div>
+<div class="plain" id="key-plain"></div>
+</section>
+
+<section class="card">
+<h2>6 · Tempo — how fast the heartbeat goes</h2>
+<p class="hint">BPM means beats per minute. At 120 BPM each beat lasts exactly half a second.
+Producers also need these numbers for echo/delay times.</p>
+<div class="row">
+<div class="field"><label for="bpm">Tempo (BPM): <span id="bpm-val">120</span></label>
+<input type="range" id="bpm" min="30" max="240" value="120"></div>
+</div>
+<div id="bpm-out"></div>
+</section>
+
+<section class="card">
+<h2>7 · Harmonics — the hidden notes inside one note</h2>
+<p class="hint">One piano note is never one sound. It is the main note plus quieter notes at 2×, 3×, 4×…
+the frequency. That hidden stack is why a piano and a flute sound different on the same note —
+and why the octave and fifth feel so natural: they are already inside the sound.</p>
+<div class="row">
+<div class="field"><label for="harm-note">Note</label><select id="harm-note"></select></div>
+</div>
+<div id="harm-out"></div>
+</section>
+
+<section class="card">
+<h2>8 · Learn it in simple words, then test yourself</h2>
+<div id="learn-list"></div>
+<div id="quiz"></div>
+</section>
+
+<footer>One file, offline, private — nothing you tap leaves this page.<br>
+Built by ADIN — <a href="https://adin-company.netlify.app">adin-company.netlify.app</a></footer>
+</div>
+<script>
+"use strict";
+// CORE-START
+var SHARP_NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+var FLAT_NAMES  = ["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
+var LETTERS = ["C","D","E","F","G","A","B"];
+var NATURAL_PC = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+var ROOTS = ["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
+
+function mod12(n){ return ((n % 12) + 12) % 12; }
+function midiToFreq(midi, a4){ return (a4 || 440) * Math.pow(2, (midi - 69) / 12); }
+function freqToMidiFloat(freq, a4){ return 69 + 12 * Math.log2(freq / (a4 || 440)); }
+function centsBetween(f1, f2){ return 1200 * Math.log2(f2 / f1); }
+function midiName(midi, preferFlat){
+  var names = preferFlat ? FLAT_NAMES : SHARP_NAMES;
+  return names[mod12(midi)] + (Math.floor(midi / 12) - 1);
+}
+function parseNote(name){
+  var m = /^([A-G])(#{1,2}|b{1,2}|x)?(-?\d+)?$/.exec(String(name).trim());
+  if (!m) return null;
+  var acc = 0, a = m[2] || "";
+  if (a === "#") acc = 1; else if (a === "##" || a === "x") acc = 2;
+  else if (a === "b") acc = -1; else if (a === "bb") acc = -2;
+  var pc = mod12(NATURAL_PC[m[1]] + acc);
+  var octave = m[3] !== undefined ? parseInt(m[3], 10) : null;
+  var midi = octave === null ? null : (octave + 1) * 12 + NATURAL_PC[m[1]] + acc;
+  return {letter:m[1], accidental:acc, pc:pc, octave:octave, midi:midi};
+}
+function spellNote(rootName, letterStep, semitones){
+  // Correct spelling: advance the letter, then choose #/b so the pitch matches.
+  var root = parseNote(rootName);
+  var li = LETTERS.indexOf(root.letter);
+  var letter = LETTERS[(li + letterStep) % 7];
+  var wantPc = mod12(root.pc + semitones);
+  var diff = mod12(wantPc - NATURAL_PC[letter]);
+  if (diff > 6) diff -= 12;
+  var suffix = diff === 0 ? "" : diff === 1 ? "#" : diff === 2 ? "x" :
+               diff === -1 ? "b" : diff === -2 ? "bb" : "?";
+  return letter + suffix;
+}
+function fmtFreq(f){ return f >= 100 ? f.toFixed(1) : f.toFixed(2); }
+function wavelengthM(freq, speed){ return (speed || 343) / freq; }
+function periodMs(freq){ return 1000 / freq; }
+
+var SCALES = {
+  major:      {label:"Major (happy, bright)", iv:[0,2,4,5,7,9,11], letters:[0,1,2,3,4,5,6],
+               feel:"the sound of most pop songs and children's songs"},
+  minor:      {label:"Natural minor (sad, calm)", iv:[0,2,3,5,7,8,10], letters:[0,1,2,3,4,5,6],
+               feel:"the sad, serious sound — same notes as its relative major, different home"},
+  harmonicMinor:{label:"Harmonic minor (dramatic)", iv:[0,2,3,5,7,8,11], letters:[0,1,2,3,4,5,6],
+               feel:"minor with a raised 7th — the dramatic, almost Middle-Eastern pull home"},
+  melodicMinor:{label:"Melodic minor (smooth climb)", iv:[0,2,3,5,7,9,11], letters:[0,1,2,3,4,5,6],
+               feel:"minor at the bottom, major at the top — smooth going up"},
+  dorian:     {label:"Dorian mode (minor but hopeful)", iv:[0,2,3,5,7,9,10], letters:[0,1,2,3,4,5,6],
+               feel:"minor with a raised 6th — sad but with light in it; huge in jazz and folk"},
+  phrygian:   {label:"Phrygian mode (dark, Spanish)", iv:[0,1,3,5,7,8,10], letters:[0,1,2,3,4,5,6],
+               feel:"the flat 2nd makes it dark and tense — flamenco lives here"},
+  lydian:     {label:"Lydian mode (dreamy, floating)", iv:[0,2,4,6,7,9,11], letters:[0,1,2,3,4,5,6],
+               feel:"major with a raised 4th — floating, dreamy, film-music sound"},
+  mixolydian: {label:"Mixolydian mode (bluesy major)", iv:[0,2,4,5,7,9,10], letters:[0,1,2,3,4,5,6],
+               feel:"major with a flat 7th — rock, blues and folk live here"},
+  locrian:    {label:"Locrian mode (unstable)", iv:[0,1,3,5,6,8,10], letters:[0,1,2,3,4,5,6],
+               feel:"almost nothing rests here — even the home chord is diminished"},
+  majorPent:  {label:"Major pentatonic (5 safe notes)", iv:[0,2,4,7,9], letters:[0,1,2,4,5],
+               feel:"five notes with no harsh clashes — almost anything you play sounds good"},
+  minorPent:  {label:"Minor pentatonic (blues/rock)", iv:[0,3,5,7,10], letters:[0,2,3,4,6],
+               feel:"the guitar-solo scale — five notes behind most rock and blues"},
+  blues:      {label:"Blues scale (minor pent + blue note)", iv:[0,3,5,6,7,10], letters:null,
+               feel:"minor pentatonic plus the flat-5 'blue note' that cries"},
+  wholeTone:  {label:"Whole tone (dream, no home)", iv:[0,2,4,6,8,10], letters:null,
+               feel:"all big steps, no home note — dream sequences and floating scenes"},
+  chromatic:  {label:"Chromatic (all 12 notes)", iv:[0,1,2,3,4,5,6,7,8,9,10,11], letters:null,
+               feel:"every key on the piano — the raw material all other scales choose from"}
+};
+function scaleNotes(rootName, type){
+  var s = SCALES[type], root = parseNote(rootName), out = [];
+  for (var i = 0; i < s.iv.length; i++){
+    var name = s.letters ? spellNote(rootName, s.letters[i], s.iv[i])
+                         : SHARP_NAMES[mod12(root.pc + s.iv[i])];
+    out.push({name:name, pc:mod12(root.pc + s.iv[i]), semitones:s.iv[i]});
+  }
+  return out;
+}
+function scaleSteps(type){
+  var iv = SCALES[type].iv, steps = [];
+  for (var i = 0; i < iv.length; i++){
+    var next = i + 1 < iv.length ? iv[i + 1] : 12;
+    steps.push(next - iv[i]);
+  }
+  return steps;
+}
+
+var CHORDS = {
+  major:{label:"Major — happy, home", symbol:"", iv:[0,4,7], letters:[0,2,4], feel:"bright and settled, like arriving home"},
+  minor:{label:"Minor — sad, serious", symbol:"m", iv:[0,3,7], letters:[0,2,4], feel:"the middle note drops one key and the light goes out"},
+  dim:  {label:"Diminished — tense, squeezed", symbol:"°", iv:[0,3,6], letters:[0,2,4], feel:"squeezed from both sides; it begs to move"},
+  aug:  {label:"Augmented — floating, unsure", symbol:"+", iv:[0,4,8], letters:[0,2,4], feel:"stretched wide; dreamy and unresolved"},
+  sus2: {label:"Sus2 — open, waiting", symbol:"sus2", iv:[0,2,7], letters:[0,1,4], feel:"no happy/sad note at all — open and waiting"},
+  sus4: {label:"Sus4 — leaning, about to fall", symbol:"sus4", iv:[0,5,7], letters:[0,3,4], feel:"leans forward; your ear waits for it to fall to major"},
+  maj7: {label:"Major 7 — warm, jazzy glow", symbol:"maj7", iv:[0,4,7,11], letters:[0,2,4,6], feel:"major with a soft glow on top — jazz and lo-fi"},
+  min7: {label:"Minor 7 — mellow sad", symbol:"m7", iv:[0,3,7,10], letters:[0,2,4,6], feel:"sad but relaxed, like rain on a window"},
+  dom7: {label:"Dominant 7 — must go home", symbol:"7", iv:[0,4,7,10], letters:[0,2,4,6], feel:"the strongest 'go home now' chord in music"},
+  m7b5: {label:"Half-diminished (m7♭5)", symbol:"m7♭5", iv:[0,3,6,10], letters:[0,2,4,6], feel:"dark and unstable — the ii chord of minor keys"},
+  dim7: {label:"Diminished 7 — horror-film door", symbol:"°7", iv:[0,3,6,9], letters:[0,2,4,6], feel:"four equal squeezes; old horror films and turning points"},
+  add9: {label:"Add9 — bright, modern pop", symbol:"add9", iv:[0,4,7,14], letters:[0,2,4,8], feel:"major plus a sparkle note on top — modern pop and worship"},
+  six:  {label:"Major 6 — sweet, old-time", symbol:"6", iv:[0,4,7,9], letters:[0,2,4,5], feel:"sweet and finished, like an old film ending"},
+  m6:   {label:"Minor 6 — sad but elegant", symbol:"m6", iv:[0,3,7,9], letters:[0,2,4,5], feel:"sad with a raised eyebrow — film-noir elegance"},
+  nine: {label:"Dominant 9 — funky push home", symbol:"9", iv:[0,4,7,10,14], letters:[0,2,4,6,8], feel:"dominant 7 with colour — funk, soul and blues endings"}
+};
+function chordNotes(rootName, type, inversion){
+  var c = CHORDS[type], root = parseNote(rootName), notes = [];
+  for (var i = 0; i < c.iv.length; i++){
+    notes.push({name:spellNote(rootName, c.letters[i], c.iv[i]),
+                pc:mod12(root.pc + c.iv[i]), semitones:c.iv[i]});
+  }
+  var inv = ((inversion || 0) % notes.length + notes.length) % notes.length;
+  var voiced = notes.map(function(n){ return {name:n.name, pc:n.pc, semitones:n.semitones}; });
+  for (var k = 0; k < inv; k++) voiced[k].semitones += 12;
+  voiced.sort(function(a, b){ return a.semitones - b.semitones; });
+  return {name:rootName + c.symbol, notes:notes, voiced:voiced, inversion:inv,
+          bass:voiced[0].name};
+}
+
+var INTERVALS = [
+  {name:"Unison", short:"P1", just:[1,1], feel:"the same note — perfect rest"},
+  {name:"Minor 2nd", short:"m2", just:[16,15], feel:"the Jaws shark step — maximum rub"},
+  {name:"Major 2nd", short:"M2", just:[9,8], feel:"one whole step — 'Happy Birthday' starts here"},
+  {name:"Minor 3rd", short:"m3", just:[6,5], feel:"the sad colour inside every minor chord"},
+  {name:"Major 3rd", short:"M3", just:[5,4], feel:"the happy colour inside every major chord"},
+  {name:"Perfect 4th", short:"P4", just:[4,3], feel:"'Here Comes the Bride' — strong, open"},
+  {name:"Tritone", short:"TT", just:[45,32], feel:"half the octave — the most unstable distance; medieval writers called it the devil in music"},
+  {name:"Perfect 5th", short:"P5", just:[3,2], feel:"'Twinkle Twinkle' — the strongest, most natural jump after the octave"},
+  {name:"Minor 6th", short:"m6", just:[8,5], feel:"wide and aching — 'The Entertainer' opening reach"},
+  {name:"Major 6th", short:"M6", just:[5,3], feel:"warm and wide — 'My Bonnie' lies over the ocean"},
+  {name:"Minor 7th", short:"m7", just:[9,5], feel:"bluesy and relaxed, wants one more step home"},
+  {name:"Major 7th", short:"M7", just:[15,8], feel:"one key from home — glowing and restless"},
+  {name:"Octave", short:"P8", just:[2,1], feel:"double the vibrations — the same note, higher"}
+];
+function intervalInfo(semitones){
+  var s = ((semitones % 24) + 24) % 24;
+  if (s === 12) return {semitones:12, name:"Octave", short:"P8", feel:INTERVALS[12].feel,
+    equalCents:1200, justRatio:[2,1], justCents:1200, diffCents:0};
+  var oct = Math.floor(s / 12), base = INTERVALS[s % 12];
+  var justCents = 1200 * Math.log2(base.just[0] / base.just[1]) + oct * 1200;
+  return {semitones:s, name:(oct ? "Octave + " : "") + base.name, short:base.short,
+          feel:base.feel, equalCents:s * 100, justRatio:base.just,
+          justCents:justCents, diffCents:s * 100 - justCents};
+}
+
+var FIFTHS = ["C","G","D","A","E","B","F#","Db","Ab","Eb","Bb","F"];
+var KEY_SIG = {C:0,G:1,D:2,A:3,E:4,B:5,"F#":6,"C#":7,F:-1,Bb:-2,Eb:-3,Ab:-4,Db:-5,Gb:-6,Cb:-7};
+var SHARP_ORDER = ["F#","C#","G#","D#","A#","E#","B#"];
+var FLAT_ORDER = ["Bb","Eb","Ab","Db","Gb","Cb","Fb"];
+function keySignature(rootName, mode){
+  var majorRoot = rootName;
+  if (mode === "minor"){
+    // relative major is a minor third up, spelled a third above
+    majorRoot = spellNote(rootName, 2, 3);
+  }
+  var n = KEY_SIG[majorRoot];
+  if (n === undefined) return null;
+  var list = n > 0 ? SHARP_ORDER.slice(0, n) : n < 0 ? FLAT_ORDER.slice(0, -n) : [];
+  return {count:n, accidentals:list, relativeMajor:majorRoot,
+          kind:n > 0 ? "sharps" : n < 0 ? "flats" : "none"};
+}
+function diatonicChords(rootName, mode){
+  var type = mode === "minor" ? "minor" : "major";
+  var scale = scaleNotes(rootName, type);
+  var romanBase = ["I","II","III","IV","V","VI","VII"];
+  return scale.map(function(deg, i){
+    var third = scale[(i + 2) % 7], fifth = scale[(i + 4) % 7];
+    var tGap = mod12(third.pc - deg.pc), fGap = mod12(fifth.pc - deg.pc);
+    var quality = tGap === 4 && fGap === 7 ? "major" :
+                  tGap === 3 && fGap === 7 ? "minor" :
+                  tGap === 3 && fGap === 6 ? "dim" : "aug";
+    var roman = quality === "major" ? romanBase[i] :
+                romanBase[i].toLowerCase() + (quality === "dim" ? "°" : quality === "aug" ? "+" : "");
+    return {degree:i + 1, root:deg.name, quality:quality, roman:roman,
+            notes:[deg.name, third.name, fifth.name],
+            chordName:deg.name + CHORDS[quality].symbol};
+  });
+}
+function transposeName(name, semitones, preferFlat){
+  var p = parseNote(name);
+  var names = preferFlat ? FLAT_NAMES : SHARP_NAMES;
+  return names[mod12(p.pc + semitones)];
+}
+function beatMs(bpm){ return 60000 / bpm; }
+function noteDurations(bpm){
+  var q = beatMs(bpm);
+  return [
+    {name:"Whole note", beats:4, ms:q * 4},
+    {name:"Half note", beats:2, ms:q * 2},
+    {name:"Quarter note (the beat)", beats:1, ms:q},
+    {name:"Dotted eighth", beats:0.75, ms:q * 0.75},
+    {name:"Eighth note", beats:0.5, ms:q / 2},
+    {name:"Sixteenth note", beats:0.25, ms:q / 4},
+    {name:"Eighth triplet", beats:1 / 3, ms:q / 3}
+  ];
+}
+function harmonics(midi, count){
+  var f0 = midiToFreq(midi), out = [];
+  for (var n = 1; n <= (count || 8); n++){
+    var f = f0 * n, mf = freqToMidiFloat(f), nearest = Math.round(mf);
+    out.push({n:n, freq:f, nearestMidi:nearest, nearestName:midiName(nearest),
+              centsOff:(mf - nearest) * 100});
+  }
+  return out;
+}
+var LEARN = [
+  ["Twelve notes, forever","A piano has only 12 different notes. After B comes C again, one octave higher — exactly double the vibrations. Every song ever written chooses from these 12."],
+  ["Why A = 440","Orchestras tune to A4 = 440 vibrations per second. From that one agreed number, every other note is maths: each key up multiplies the frequency by the 12th root of 2 (about 1.0595)."],
+  ["Scales are recipes","Major scale = whole, whole, half, whole, whole, whole, half. Keep the recipe, change the start note, and you are in a new key — that is all transposing is."],
+  ["Chords are stacked skips","Take a scale note, skip one, take one, skip one, take one. The middle note decides happy (major) or sad (minor): it sits 4 keys up for major, 3 for minor."],
+  ["Spelling matters","F# major scale has E#, not F. Each letter A–G must appear exactly once in a 7-note scale, so sometimes a note wears a strange name to keep the letters in order."],
+  ["The circle of fifths","Jump up a fifth (C→G→D→A…) and each new key needs exactly one more sharp. Neighbouring keys on the circle share almost all their notes, which is why songs move between them smoothly."],
+  ["Equal temperament is a compromise","A piano is slightly out of tune on purpose: the 12 equal steps make every key playable, at the cost of thirds being about 14 cents sharp of the pure ratio. Your ear forgives it because the compromise is even."],
+  ["Harmonics explain timbre","One note contains quieter notes at 2×, 3×, 4×… its frequency. The 3rd harmonic is almost a perfect fifth — that is why fifths sound natural. Instruments differ in how loud each harmonic is."]
+];
+var QUIZ = [
+  {q:"How many different notes are there before the pattern repeats?",
+   choices:["7","12","24","88"], answer:1,
+   why:"12 — seven white keys and five black keys make one octave, then it repeats higher."},
+  {q:"A4 vibrates 440 times a second. How fast is A5, one octave up?",
+   choices:["450 Hz","660 Hz","880 Hz","1760 Hz"], answer:2,
+   why:"An octave doubles the frequency: 440 × 2 = 880 Hz."},
+  {q:"What notes make a C major chord?",
+   choices:["C – D – E","C – Eb – G","C – E – G","C – F – A"], answer:2,
+   why:"Root, major third (4 keys up), perfect fifth (7 keys up): C – E – G."},
+  {q:"G major scale needs one sharp. Which note is sharp?",
+   choices:["C#","F#","G#","D#"], answer:1,
+   why:"G A B C D E F# — the F must rise so the last step home is a small half step."},
+  {q:"C up to G is which interval?",
+   choices:["Perfect fourth","Perfect fifth","Major sixth","Tritone"], answer:1,
+   why:"C-D-E-F-G is five letter names and 7 semitones: a perfect fifth, ratio 3:2."},
+  {q:"At 120 BPM, how long is one quarter-note beat?",
+   choices:["250 ms","500 ms","1000 ms","120 ms"], answer:1,
+   why:"60,000 ms ÷ 120 beats = 500 ms per beat."},
+  {q:"Which chord is the sad one?",
+   choices:["C major (C-E-G)","C minor (C-Eb-G)","C sus4 (C-F-G)","C augmented (C-E-G#)"], answer:1,
+   why:"Lowering the middle note one key (E to Eb) turns major into minor — happy into sad."},
+  {q:"A minor and C major use exactly the same notes. Why do they feel different?",
+   choices:["They are played at different speeds","The home note is different, so the same notes lean differently","A minor is always quieter","They do not feel different"], answer:1,
+   why:"Same seven notes, different home. Melodies rest on A in one, on C in the other."}
+];
+// CORE-END
+
+function $(id){ return document.getElementById(id); }
+function fillSelect(id, items, selected){
+  $(id).innerHTML = items.map(function(it){
+    var v = typeof it === "string" ? it : it[0], t = typeof it === "string" ? it : it[1];
+    return '<option value="' + v + '"' + (v === selected ? " selected" : "") + ">" + t + "</option>";
+  }).join("");
+  $(id).value = selected;
+}
+var audioCtx = null;
+function playTone(freq, when, dur){
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    var t = audioCtx.currentTime + (when || 0);
+    var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = "triangle"; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.22, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + (dur || 0.9));
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + (dur || 0.9) + 0.05);
+  } catch (e) { /* audio unavailable: the page still teaches */ }
+}
+function baseMidi(rootName){ var pc = parseNote(rootName).pc; return pc <= 7 ? 60 + pc : 48 + pc; }
+
+// --- piano: C4 (60) to B5 (83) ---
+var pianoHtml = "", whiteIndex = 0, whiteTotal = 14;
+for (var m = 60; m <= 83; m++){
+  var pc = mod12(m), isBlack = [1,3,6,8,10].indexOf(pc) >= 0;
+  if (!isBlack){
+    pianoHtml += '<div class="wkey" data-midi="' + m + '">' + midiName(m) + "</div>";
+    whiteIndex++;
+  } else {
+    var left = whiteIndex / whiteTotal * 100;
+    pianoHtml += '<div class="bkey" data-midi="' + m + '" style="left:' + left + '%">' +
+      SHARP_NAMES[pc] + "</div>";
+  }
+}
+$("piano").innerHTML = pianoHtml;
+function showPianoNote(midi){
+  var f = midiToFreq(midi);
+  $("piano-info").innerHTML = "<b>" + midiName(midi) + "</b> — " + fmtFreq(f) +
+    " vibrations per second (Hz). One octave up is " + midiName(midi + 12) + " at " +
+    fmtFreq(f * 2) + " Hz, exactly double. Its sound wave in air is about " +
+    wavelengthM(f).toFixed(2) + " metres long.";
+}
+showPianoNote(69);
+Array.prototype.forEach.call(document.querySelectorAll("[data-midi]"), function(el){
+  el.addEventListener("click", function(){
+    var midi = parseInt(el.getAttribute("data-midi"), 10);
+    playTone(midiToFreq(midi));
+    showPianoNote(midi);
+    el.classList.add("on");
+    setTimeout(function(){ el.classList.remove("on"); }, 350);
+  });
+});
+
+// --- scales ---
+fillSelect("scale-root", ROOTS, "C");
+fillSelect("scale-type", Object.keys(SCALES).map(function(k){ return [k, SCALES[k].label]; }), "major");
+function renderScale(){
+  var root = $("scale-root").value, type = $("scale-type").value;
+  var notes = scaleNotes(root, type), base = baseMidi(root);
+  $("scale-out").innerHTML = notes.map(function(n, i){
+    return '<div class="note' + (i === 0 ? " root" : "") + '"><b>' + n.name + "</b><small>" +
+      fmtFreq(midiToFreq(base + n.semitones)) + " Hz</small></div>";
+  }).join("") + '<div class="note root"><b>' + notes[0].name + "′</b><small>" +
+    fmtFreq(midiToFreq(base + 12)) + " Hz</small></div>";
+  var steps = scaleSteps(type).map(function(s){ return s === 2 ? "whole" : s === 1 ? "half" : s; }).join(" · ");
+  $("scale-plain").innerHTML = "<b>" + root + " " + SCALES[type].label.split(" (")[0] + "</b>: " +
+    notes.map(function(n){ return n.name; }).join(" – ") + ". Steps: " + steps +
+    ". This is " + SCALES[type].feel + ".";
+}
+$("scale-root").addEventListener("change", renderScale);
+$("scale-type").addEventListener("change", renderScale);
+$("play-scale").addEventListener("click", function(){
+  var root = $("scale-root").value, notes = scaleNotes(root, $("scale-type").value), base = baseMidi(root);
+  notes.forEach(function(n, i){ playTone(midiToFreq(base + n.semitones), i * 0.32, 0.5); });
+  playTone(midiToFreq(base + 12), notes.length * 0.32, 0.8);
+});
+renderScale();
+
+// --- chords ---
+fillSelect("chord-root", ROOTS, "C");
+fillSelect("chord-type", Object.keys(CHORDS).map(function(k){ return [k, CHORDS[k].label]; }), "major");
+function renderChord(){
+  var root = $("chord-root").value, type = $("chord-type").value;
+  var inv = parseInt($("chord-inv").value || "0", 10);
+  var ch = chordNotes(root, type, inv), base = baseMidi(root);
+  var role = ["root","third","fifth"];
+  $("chord-out").innerHTML = ch.voiced.map(function(n, i){
+    return '<div class="note ' + (role[ch.notes.findIndex(function(x){ return x.name === n.name; })] || "") +
+      '"><b>' + n.name + "</b><small>" + fmtFreq(midiToFreq(base + n.semitones)) + " Hz</small></div>";
+  }).join("");
+  $("chord-plain").innerHTML = "<b>" + ch.name + "</b> = " +
+    ch.notes.map(function(n){ return n.name; }).join(" – ") +
+    (inv ? ", played with " + ch.bass + " at the bottom (inversion " + inv + ")" : "") +
+    ". It feels " + CHORDS[type].feel + ".";
+}
+["chord-root","chord-type","chord-inv"].forEach(function(id){
+  $(id).addEventListener("change", renderChord);
+});
+$("play-chord").addEventListener("click", function(){
+  var root = $("chord-root").value;
+  var ch = chordNotes(root, $("chord-type").value, parseInt($("chord-inv").value || "0", 10));
+  var base = baseMidi(root);
+  ch.voiced.forEach(function(n){ playTone(midiToFreq(base + n.semitones), 0, 1.4); });
+});
+renderChord();
+
+// --- intervals ---
+var noteOptions = [];
+for (var mm = 60; mm <= 72; mm++) noteOptions.push([String(mm), midiName(mm)]);
+fillSelect("int-a", noteOptions, "60");
+fillSelect("int-b", noteOptions, "67");
+function renderInterval(){
+  var a = parseInt($("int-a").value, 10), b = parseInt($("int-b").value, 10);
+  var info = intervalInfo(b - a);
+  $("int-out").innerHTML =
+    '<div class="kpi-row">' +
+    '<div class="kpi"><div class="v">' + info.name + '</div><div class="k">' + midiName(a) + " → " + midiName(b) + "</div></div>" +
+    '<div class="kpi"><div class="v">' + Math.abs(b - a) + ' keys</div><div class="k">semitones apart</div></div>' +
+    '<div class="kpi"><div class="v">' + info.justRatio[0] + ":" + info.justRatio[1] + '</div><div class="k">pure frequency ratio</div></div>' +
+    '<div class="kpi"><div class="v">' + fmtFreq(midiToFreq(a)) + " → " + fmtFreq(midiToFreq(b)) + ' Hz</div><div class="k">real frequencies</div></div>' +
+    "</div>" +
+    '<div class="plain">This distance sounds like: ' + info.feel +
+    ". On a piano it is " + info.equalCents + " cents; the pure ratio is " +
+    Math.round(info.justCents) + " cents — the piano compromises by " +
+    Math.abs(Math.round(info.diffCents)) + " cents so every key stays playable.</div>";
+}
+$("int-a").addEventListener("change", renderInterval);
+$("int-b").addEventListener("change", renderInterval);
+$("play-int").addEventListener("click", function(){
+  playTone(midiToFreq(parseInt($("int-a").value, 10)), 0, 0.7);
+  playTone(midiToFreq(parseInt($("int-b").value, 10)), 0.45, 0.9);
+});
+renderInterval();
+
+// --- keys / circle of fifths ---
+fillSelect("key-root", ROOTS, "G");
+function renderKey(){
+  var root = $("key-root").value, mode = $("key-mode").value || "major";
+  $("circle-out").innerHTML = FIFTHS.map(function(k){
+    return '<span class="' + (k === root && mode === "major" ? "here" : "") + '">' + k + "</span>";
+  }).join("");
+  var sig = keySignature(root, mode);
+  var chords = diatonicChords(root, mode);
+  $("key-out").innerHTML =
+    '<table class="plain-table"><tr><th>Step</th><th>Chord</th><th>Notes</th><th>Job in the key</th></tr>' +
+    chords.map(function(c, i){
+      var jobs = mode === "major"
+        ? ["home — rest here","moving away","soft shadow of home","lift — the warm step","tension — pulls home","the sad twin of home","the squeezed step — pulls home hard"]
+        : ["home — rest here","the squeezed step","the bright relative","moving, serious","tension (often made major in real songs)","soft lift","the step below home"];
+      return "<tr><td>" + c.roman + "</td><td><b>" + c.chordName + "</b></td><td>" +
+        c.notes.join(" – ") + "</td><td>" + jobs[i] + "</td></tr>";
+    }).join("") + "</table>";
+  $("key-plain").innerHTML = "<b>" + root + " " + mode + "</b> — key signature: " +
+    (sig.count === 0 ? "no sharps, no flats. All white keys." :
+     Math.abs(sig.count) + " " + sig.kind + " (" + sig.accidentals.join(", ") + ").") +
+    (mode === "minor" ? " It shares its notes with " + sig.relativeMajor + " major." : "") +
+    " Most songs live on I, IV, V and vi — four chords carry thousands of songs.";
+}
+$("key-root").addEventListener("change", renderKey);
+$("key-mode").addEventListener("change", renderKey);
+renderKey();
+
+// --- tempo ---
+function renderBpm(){
+  var bpm = parseInt($("bpm").value || "120", 10);
+  $("bpm-val").textContent = bpm;
+  $("bpm-out").innerHTML =
+    '<table class="plain-table"><tr><th>Note length</th><th>Beats</th><th>Time</th></tr>' +
+    noteDurations(bpm).map(function(d){
+      return "<tr><td>" + d.name + "</td><td>" + (Math.round(d.beats * 100) / 100) +
+        "</td><td>" + Math.round(d.ms) + " ms</td></tr>";
+    }).join("") + "</table>" +
+    '<div class="plain">At ' + bpm + " BPM one beat is " + Math.round(beatMs(bpm)) +
+    " ms. A producer sets an echo delay to the dotted-eighth time (" +
+    Math.round(beatMs(bpm) * 0.75) + " ms) so the echoes dance between the beats.</div>";
+}
+$("bpm").addEventListener("input", renderBpm);
+renderBpm();
+
+// --- harmonics ---
+fillSelect("harm-note", noteOptions.slice(0, 12), "60");
+function renderHarmonics(){
+  var midi = parseInt($("harm-note").value || "60", 10);
+  $("harm-out").innerHTML =
+    '<table class="plain-table"><tr><th>Harmonic</th><th>Frequency</th><th>Nearest note</th><th>How far off</th></tr>' +
+    harmonics(midi, 8).map(function(h){
+      return "<tr><td>" + h.n + "×</td><td>" + fmtFreq(h.freq) + " Hz</td><td>" + h.nearestName +
+        "</td><td>" + (Math.abs(h.centsOff) < 1 ? "exact" :
+          Math.abs(Math.round(h.centsOff)) + " cents " + (h.centsOff > 0 ? "sharp" : "flat")) + "</td></tr>";
+    }).join("") + "</table>" +
+    '<div class="plain">Harmonic 2 is the octave, harmonic 3 is almost a perfect fifth above that — ' +
+    "the most natural distances in music are already hiding inside a single note.</div>";
+}
+$("harm-note").addEventListener("change", renderHarmonics);
+renderHarmonics();
+
+// --- learn + quiz ---
+$("learn-list").innerHTML = LEARN.map(function(item){
+  return '<div class="plain"><b>' + item[0] + ".</b> " + item[1] + "</div>";
+}).join("");
+$("quiz").innerHTML = QUIZ.map(function(item, qi){
+  return '<div class="quiz-q"><p>' + (qi + 1) + ". " + item.q + "</p>" +
+    item.choices.map(function(c, ci){
+      return '<button type="button" class="opt" data-q="' + qi + '" data-c="' + ci + '">' + c + "</button>";
+    }).join("") + '<div class="why" id="why-' + qi + '">' + item.why + "</div></div>";
+}).join("");
+Array.prototype.forEach.call(document.querySelectorAll(".opt"), function(btn){
+  btn.addEventListener("click", function(){
+    var qi = parseInt(btn.getAttribute("data-q"), 10);
+    var ci = parseInt(btn.getAttribute("data-c"), 10);
+    btn.classList.add(ci === QUIZ[qi].answer ? "right" : "wrong");
+    $("why-" + qi).style.display = "block";
+  });
+});
+</script>
+</body>
+</html>
